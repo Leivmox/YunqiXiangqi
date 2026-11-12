@@ -53,7 +53,7 @@ table:
   # 河界字样（true 显示"楚河 汉界"，从红方一侧可读）
   river-text-enabled: true
   river-text-left: '楚 河'
-  river-text-right: '汉 界'
+  river-text-right: '漢 界'
   river-text-color: '&6'
   river-text-scale: 0.6
 
@@ -114,22 +114,22 @@ cursor:
   # 光标离地高度（格，与幽灵棋子同底）
   hover: 0.04
 
-# 各兵种悬浮字（红方 / 黑方）
+# 各兵种悬浮字（红方 / 黑方，繁体）
 pieces:
   red:
-    general: '帅'
+    general: '帥'
     advisor: '仕'
     elephant: '相'
-    horse: '马'
-    chariot: '车'
+    horse: '馬'
+    chariot: '車'
     cannon: '炮'
     soldier: '兵'
   black:
-    general: '将'
+    general: '將'
     advisor: '士'
     elephant: '象'
-    horse: '马'
-    chariot: '车'
+    horse: '馬'
+    chariot: '車'
     cannon: '炮'
     soldier: '卒'
 
