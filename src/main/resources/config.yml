@@ -166,7 +166,7 @@ hologram:
   turn-black: "&f正在等待 &e%player%&f（执黑）走棋"
 
 join-menu:
-  title: '云栖象棋 · 选择执子'
+  title: '云栖象棋 · 选择阵营'
   rows: 3
   items:
     background:
@@ -177,14 +177,14 @@ join-menu:
       material: RED_CONCRETE
       display-name: '&c&l执红先行'
       lore:
-      - '&7点击加入，执红子。'
+      - '&7点击加入，执红。'
       - '&7红棋先行走子。'
     black:
       slot: 15
       material: BLACK_CONCRETE
       display-name: '&f&l执黑后行'
       lore:
-      - '&7点击加入，执黑子。'
+      - '&7点击加入，执黑。'
       - '&7黑棋后行走子。'
     occupied:
       display-name: '&c%color%：已被占用'
@@ -261,8 +261,8 @@ messages:
     state-playing: '对局中（%players%）'
     removed-while-playing: '&c你所在的棋盘被管理员移除了！'
   game:
-    red-name: '红子'
-    black-name: '黑子'
+    red-name: '红'
+    black-name: '黑'
     joined: '&6你已执%color%入座，等待对手中……'
     seat-taken: '&c该侧已被 &7%player% &c占用！'
     already-in-game: '&c你已经在游戏中了！请先离开当前对局。'
