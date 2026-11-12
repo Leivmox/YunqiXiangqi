@@ -1,0 +1,23 @@
+name: YunqiXiangqi
+version: 1.0.0
+main: com.yunqi.xiangqi.YunqiXiangqi
+api-version: '1.21'
+authors: [wu]
+description: 云栖象棋 - 坐在实体棋盘边的中国象棋（参考 YunqiRenju 机制）
+
+commands:
+  xiangqi:
+    description: 云栖象棋
+    usage: /xiangqi help
+    aliases: [xq, cchess]
+
+permissions:
+  xiangqi.admin:
+    description: 管理棋盘（创建/删除/重载）
+    default: op
+  xiangqi.use:
+    description: 加入象棋对局
+    default: true
+  xiangqi.stats:
+    description: 查看战绩
+    default: true

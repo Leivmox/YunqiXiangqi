@@ -1,0 +1,301 @@
+# ============================================================
+#  云栖象棋 (YunqiXiangqi) - 坐在棋盘边的中国象棋
+#
+#  玩法：右键棋盘选边入座（红先黑后）-> WASD 移动 ↓ 光标
+#        -> 空格选中己方棋子（生成玻璃幽灵棋子预览走位）
+#        -> WASD 移动幽灵棋子 -> 空格落子（非法则幽灵闪红两下）
+#        -> Ctrl 取消选择换棋子，Shift 离开座位
+#  棋盘为贴地实体（陶瓦底板 + 格线 + 九宫斜线 + 楚河汉界字样），
+#  不占用真实方块；棋子为方块 + 顶部平铺悬浮字，无需资源包。
+#  颜色代码：&0-&f，HEX 颜色：&#RRGGBB
+#  材料名参考：https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+# ============================================================
+
+config-version: 1
+
+# 聊天前缀
+prefix: '&6[云栖象棋] &r'
+
+# 棋盘外观
+table:
+  # 底板材质（棋盘底色）
+  grid-material: BROWN_CONCRETE
+  # 格线材质（含九宫斜线）
+  line-material: BLACK_CONCRETE
+  # 底板厚度（格）
+  base-thickness: 0.02
+  # 交点间距（格，棋盘为 9 路 × 10 路交叉点；整盘约 2.3×2.6 格，与五子棋棋盘大小相当）
+  spacing: 0.25
+  # 底板四周留白（格）
+  margin: 0.15
+  # 格线粗细（格）
+  line-width: 0.02
+  # 格线高度（格）
+  line-height: 0.02
+  # 格线浮在底板上的高度（防闪面）
+  line-float: 0.001
+  # 格线每端外伸长度（格，0 为正好止于边缘交点；横线与最外侧两条竖线共用此值）
+  line-extend: 0.0
+  # 最外层再圈一圈边框线（true 开启）
+  border-enabled: true
+  # 边框线与最外侧棋盘线的间隔（格，小于 0.005 时自动用 line-width）
+  border-gap: 0.02
+  # 炮位/兵位标记（传统 ╬ 交叉记号，边缘列只画内侧一半）
+  markers-enabled: true
+  # 标记与交点的空隙（格）
+  marker-gap: 0.03
+  # 标记每条短臂的长度（格）
+  marker-length: 0.05
+  # 格线整体偏移（格，世界坐标 XYZ，微调线与棋子的对齐）
+  line-offset-x: 0.0
+  line-offset-y: -0.02
+  line-offset-z: 0.0
+  # 河界字样（true 显示"楚河 汉界"，从红方一侧可读）
+  river-text-enabled: true
+  river-text-left: '楚 河'
+  river-text-right: '汉 界'
+  river-text-color: '&6'
+  river-text-scale: 0.6
+
+# 棋子（方块 + 顶部平铺悬浮字）
+piece:
+  # 红方棋子方块材质
+  material-red: RED_TERRACOTTA
+  # 黑方棋子方块材质
+  material-black: BLACK_TERRACOTTA
+  # 棋子大小（格，底面边长）
+  width: 0.18
+  # 棋子高度（格）
+  height: 0.055
+  # 棋子浮起高度（格，需高于格线）
+  hover: 0.04
+  # 棋子整体偏移（格，世界坐标 XYZ）
+  offset-x: 0.0
+  offset-y: -0.02
+  offset-z: 0.0
+  # 选中棋子是否发光描边（表示正在操作这个棋子）
+  selected-glow: true
+  # 选中棋子临时换用的材质（留空 "" 则只发光不换色，变化不要太大）
+  selected-material: ''
+
+# 幽灵棋子（选中后的玻璃预览，比棋子高一点）
+ghost:
+  # 幽灵材质
+  material: YELLOW_STAINED_GLASS
+  # 非法落点闪红材质（闪两下）
+  flash-material: RED_STAINED_GLASS
+  # 幽灵比棋子高出的部分（格）
+  extra-height: 0.025
+
+# 棋子悬浮字（平铺在棋子顶面，己方的字朝己方可读）
+text:
+  # 文字大小（格）
+  scale: 0.6
+  # 文字离棋子顶面的高度（格）
+  hover: 0.005
+  # 文字沿读者方向的居中校正（乘以字大小）：调大字往读者偏，调小往远端偏
+  center-offset: 0.123
+  # 文字整体偏移（格，世界坐标 XYZ）
+  offset-x: 0.0
+  offset-y: 0.0
+  offset-z: 0.0
+  # 红方字色 / 黑方字色
+  color-red: '&f'
+  color-black: '&f'
+
+# 光标（随 WASD 移动的玻璃方块，与幽灵棋子同高，套在所指棋位上）
+cursor:
+  # 光标方块材质
+  material: GLASS
+  # 光标方块大小（格，底面边长）
+  width: 0.2
+  # 光标方块高度（格）
+  height: 0.08
+  # 光标离地高度（格，与幽灵棋子同底）
+  hover: 0.04
+
+# 各兵种悬浮字（红方 / 黑方）
+pieces:
+  red:
+    general: '帅'
+    advisor: '仕'
+    elephant: '相'
+    horse: '马'
+    chariot: '车'
+    cannon: '炮'
+    soldier: '兵'
+  black:
+    general: '将'
+    advisor: '士'
+    elephant: '象'
+    horse: '马'
+    chariot: '车'
+    cannon: '炮'
+    soldier: '卒'
+
+game:
+  # 每步走棋限时（秒），超时自动判负；设为 -1 关闭限时
+  turn-seconds: 300
+  # 光标/幽灵移动与确认的按键间隔（毫秒），防止按键连发
+  move-interval-ms: 200
+  # 棋局定期落盘间隔（秒）：重启后恢复残局棋子（对局不恢复，需重新开局）
+  save-interval-seconds: 10
+  # 先行方：RED 或 BLACK
+  first-color: RED
+
+seat:
+  # 座位离桌边缘的距离（格）
+  distance: 0.4
+  # 座位离地高度（格，座位盔甲架所在高度）
+  height: 1
+  # 入座后视角俯角（度，0 为平视）
+  pitch: 20
+
+# 棋盘上方悬浮字（换行用 \n，支持 & 颜色代码）
+hologram:
+  # 悬浮字离棋盘地面的高度（格）
+  height: 1.6
+  # 无人入座时
+  no-players: "当前没有玩家正在游戏\n&f右键棋盘加入游戏"
+  # 一人入座等待对手时
+  waiting: "&e%player% &r正在等待玩家加入\n&f右键棋盘加入游戏"
+  # 双人对局中
+  playing: "&e%red%&r（执红）&7和 &e%black%&r（执黑）&7正在对局"
+  # 对局中第二行：正在等待谁走棋（随执子方自动切换）
+  turn-red: "&f正在等待 &e%player%&f（执红）走棋"
+  turn-black: "&f正在等待 &e%player%&f（执黑）走棋"
+
+join-menu:
+  title: '云栖象棋 · 选择执子'
+  rows: 3
+  items:
+    background:
+      material: GRAY_STAINED_GLASS_PANE
+      display-name: '&7'
+    red:
+      slot: 11
+      material: RED_CONCRETE
+      display-name: '&c&l执红先行'
+      lore:
+      - '&7点击加入，执红子。'
+      - '&7红棋先行走子。'
+    black:
+      slot: 15
+      material: BLACK_CONCRETE
+      display-name: '&f&l执黑后行'
+      lore:
+      - '&7点击加入，执黑子。'
+      - '&7黑棋后行走子。'
+    occupied:
+      display-name: '&c%color%：已被占用'
+      lore:
+      - '&7%player% 正坐在此侧。'
+
+confirm-menu:
+  title: '认输并离开？'
+  rows: 1
+  items:
+    background:
+      material: GRAY_STAINED_GLASS_PANE
+      display-name: '&7'
+    surrender:
+      slots: [0, 1, 2, 3]
+      material: RED_STAINED_GLASS_PANE
+      display-name: '&c&l认输并离开'
+      lore:
+      - '&7本局将判你认输，'
+      - '&7连胜记录清零，对手获胜。'
+      - '&7点击确认离开。'
+    stay:
+      slots: [5, 6, 7, 8]
+      material: LIME_STAINED_GLASS_PANE
+      display-name: '&a&l继续对局'
+      lore:
+      - '&7回到座位继续下棋。'
+
+broadcast:
+  # 是否全服播报对局胜利
+  enabled: true
+  # 胜利播报格式（%winner% 胜者 / %loser% 败者 / %piece% 执子颜色）
+  win-format: '&e%winner% &6执%piece%在象棋中战胜了 &7%loser%&6！'
+  # 达到指定连胜时的特殊播报
+  big-win:
+    enabled: true
+    min-streak: 3
+    format: '&e%winner% &6在象棋中达成 &c%streak% &6连胜，势不可挡！'
+
+sounds:
+  # 音效使用小写命名空间格式，如 block.wood.place
+  move: block.wood.place
+  # 吃子：进食结束的最后一声（饱嗝）
+  capture: entity.player.burp
+  # 将军提示音
+  check: block.anvil.land
+  # 非法落点：无职业村民的哼哼声
+  invalid: entity.villager.no
+  # 选中棋子
+  select: block.wood.hit
+  # 轮到你走棋
+  turn: block.note_block.hat
+  win: entity.player.levelup
+  lose: block.note_block.bass
+  join: block.note_block.pling
+
+# 各类消息文本
+messages:
+  no-permission: '&c你没有权限这样做。'
+  players-only: '&c该命令只能由玩家执行。'
+  reloaded: '&6配置已重载。'
+  board:
+    created: '&6棋盘 &e%name% &6已创建，右键棋盘即可加入对局。'
+    deleted: '&6棋盘 &e%name% &6已移除。'
+    exists: '&c棋盘 &7%name% &c已存在！'
+    not-found: '&c棋盘 &7%name% &c不存在！'
+    invalid-name: '&c棋盘名称无效！仅允许中文、字母、数字、下划线和连字符，最长 16 位。'
+    overlapping: '&c该位置与其他棋盘区域重叠！'
+    list-empty: '&6当前没有已创建的棋盘。'
+    list-header: '&6已创建的棋盘（%amount%）：'
+    list-entry: '&e%name% &7- %state% &7(%x%, %y%, %z%)'
+    state-idle: '空闲'
+    state-waiting: '等待对手（%players%）'
+    state-playing: '对局中（%players%）'
+    removed-while-playing: '&c你所在的棋盘被管理员移除了！'
+  game:
+    red-name: '红子'
+    black-name: '黑子'
+    joined: '&6你已执%color%入座，等待对手中……'
+    seat-taken: '&c该侧已被 &7%player% &c占用！'
+    already-in-game: '&c你已经在游戏中了！请先离开当前对局。'
+    game-start: '&6双方就位，对局开始！&f%red% &7执红 vs &f%black% &7执黑，红棋先行。'
+    # 开局后的操作提示行
+    controls: '&7WASD 移动光标，空格选中棋子，Ctrl 取消选中。'
+    # 回合提示：显示在血条上方的 action bar（每秒随倒计时刷新）
+    your-turn-bar: '&6[云栖象棋] &r该你（%color%）走棋了！剩余时间%seconds%s'
+    opponent-turn-bar: '&6[云栖象棋] &r轮到 %player%（%color%）走棋！剩余时间%seconds%s'
+    # 将军提示（action bar）
+    checked-bar: '&c[云栖象棋] 将军！你的主帅正被攻击！'
+    checking-bar: '&6[云栖象棋] 将军！%player% 的主帅告急！'
+    checkmate: '&6%winner% 将死了 %loser% 的主帅，胜局已定！'
+    stalemate: '&6%loser% 无棋可走（困毙），%winner% 获胜！'
+    timeout: '&c%player% 走棋超时，本局判负！'
+    surrender: '&c%player% 选择了认输，本局判负！'
+    opponent-quit: '&c%player% 中途退出，本局判负！'
+    record-win: '&a胜利！当前连胜 &e%streak% &a，最高连胜 &e%best% &a，总胜场 &e%wins%&a。'
+    record-loss: '&7本局告负，连胜已清零。'
+    game-over: '&7棋子将在下一局开始时清理。你可以继续留座等待重赛，按 Shift 可离开（对局中离开需确认认输）。'
+    rematch: '&7双方均在座，&e%seconds% &7秒后开始下一局（按 Shift 离开）'
+    left: '&7你已离开棋盘。'
+    stay: '&7已回到座位，继续对局！'
+    seat-teleport-back: '&7检测到你离开了座位，已送回棋盘边。'
+    stats-header: '&6玩家 &e%player% &6的象棋战绩：'
+    stats-line: '&7总胜场：&e%wins% &7| 当前连胜：&e%streak% &7| 最高连胜：&e%best%'
+    stats-none: '&7暂无对局记录，快去赢下第一场吧！'
+    stats-unknown: '&c找不到该玩家的战绩记录。'
+  help:
+    - '&6===== 云栖象棋 ====='
+    - '&e/xiangqi create <名称> &7- 在脚下创建棋盘（管理员）'
+    - '&e/xiangqi delete <名称> &7- 移除棋盘（管理员）'
+    - '&e/xiangqi list &7- 查看所有棋盘'
+    - '&e/xiangqi stats [玩家] &7- 查看战绩'
+    - '&e/xiangqi reload &7- 重载配置（管理员）'
+    - '&7游戏内：右键棋盘入座，WASD 移动光标，空格选中/落子，Ctrl 换棋子，Shift 离开。'
