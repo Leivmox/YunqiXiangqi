@@ -659,8 +659,8 @@ public class Game {
         if (state != State.PLAYING || selected == null || ghostPos == null) {
             return;
         }
+        // 空格只负责选中/落子，不负责取消：光标仍在原选中棋位上时按空格视为无操作
         if (ghostPos[0] == selected[0] && ghostPos[1] == selected[1]) {
-            cancelSelection(); // 原地确认视同取消
             return;
         }
         int fr = selected[0];
@@ -747,20 +747,19 @@ public class Game {
     }
 
     /**
-     * 被吃棋子展示位：吃子方一侧纵向外扩的两排（间距与棋盘相同），
-     * 先填紧邻棋盘的内排，满了再填外排。
-     * 红方展示排在 row 10/11，黑方在 row -1/-2；
-     * 黑方视角的左右与布局 X 轴相反，故镜像列序，保证双方看自己的战利品都是从左往右。
-     * 光标/幽灵的移动范围钳制在 0..ROWS-1，不会进入展示排。
+     * 被吃棋子展示位（阵亡区）：吃子方棋盘右侧外扩的列，与棋盘同间距。
+     * 首列与本方最右边的"车"（本方底线角位）对齐，从下往上最多 6 格，
+     * 满了向右一列重新从下往上，最多 3 列（3×6=18 格）。
+     * 红方在 col 9/10/11（row 9→4），黑方在 col -1/-2/-3（row 0→5）；
+     * 光标/幽灵的移动范围钳制在棋盘行列内，不会进入阵亡区。
      */
     private int[] capturedSlot(Side capturer, int index) {
-        int line = index / Board.COLS;
-        int col = index % Board.COLS;
-        if (capturer == Side.BLACK) {
-            col = Board.COLS - 1 - col;
+        int line = index / 6;
+        int rowOff = index % 6;
+        if (capturer == Side.RED) {
+            return new int[]{Board.ROWS - 1 - rowOff, Board.COLS + line};
         }
-        int row = capturer == Side.RED ? Board.ROWS + line : -1 - line;
-        return new int[]{row, col};
+        return new int[]{rowOff, -1 - line};
     }
 
     /** 被吃棋子移到吃子方一侧的下一个展示位（移动原实体，保留棋子外观）。 */
