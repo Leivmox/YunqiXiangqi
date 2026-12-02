@@ -69,6 +69,7 @@ public class Game {
     private final Board board;
 
     private State state = State.WAITING;
+    private boolean disposed;
 
     private final Map<Side, UUID> players = new EnumMap<>(Side.class);
     private final Map<Side, String> playerNames = new EnumMap<>(Side.class);
@@ -173,6 +174,14 @@ public class Game {
 
     /** 加入某一方并自动入座；双方就位后自动开局。 */
     public void join(Player player, Side side) {
+        if (disposed || plugin.boards().get(board.getName()) != board
+                || !plugin.games().isCurrent(this)) {
+            plugin.send(player, "messages.game.board-unavailable");
+            return;
+        }
+        if (!player.isOnline()) {
+            return;
+        }
         Game other = plugin.games().gameOf(player);
         if (other != null && other != this) {
             plugin.send(player, "messages.game.already-in-game");
@@ -837,6 +846,9 @@ public class Game {
 
     /** 每刻调用：离座兜底、重赛倒计时、走棋倒计时与当前玩家的键盘输入。 */
     public void tick() {
+        if (disposed || (players.isEmpty() && state == State.WAITING && rematchAt == 0L)) {
+            return;
+        }
         checkSeats();
         if (state == State.WAITING) {
             if (rematchAt > 0) {
@@ -1011,12 +1023,7 @@ public class Game {
         // 战绩
         UUID winnerUuid = players.get(winner);
         UUID loserUuid = players.get(loser);
-        if (winnerUuid != null) {
-            plugin.stats().recordWin(winnerUuid, winnerName);
-        }
-        if (loserUuid != null) {
-            plugin.stats().recordLoss(loserUuid);
-        }
+        plugin.stats().recordResult(winnerUuid, winnerName, loserUuid);
         Player winnerPlayer = playerOf(winner);
         Player loserPlayer = playerOf(loser);
         if (winnerPlayer != null) {
@@ -1150,6 +1157,7 @@ public class Game {
 
     /** 棋盘被删除时彻底清理对局。 */
     public void voidGame() {
+        disposed = true;
         closeMenus();
         removeCursor();
         clearGhost();
@@ -1162,15 +1170,30 @@ public class Game {
         }
     }
 
-    /** 关闭双方玩家打开的本插件菜单（删盘/热卸载时调用）。 */
+    /** 关闭所有关联此对局的菜单，包括尚未入座的玩家。 */
     private void closeMenus() {
-        for (Side side : Side.values()) {
-            Player player = playerOf(side);
-            if (player != null
-                    && player.getOpenInventory().getTopInventory().getHolder() instanceof Menus.Holder) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof Menus.Holder holder
+                    && holder.game() == this) {
                 player.closeInventory();
             }
         }
+    }
+
+    public boolean hasPlayers() {
+        return !players.isEmpty();
+    }
+
+    /** 仅供无人入座时重载外观，保留残局展示。 */
+    public void refreshAppearance() {
+        List<int[]> snapshot = pieceSnapshot();
+        closeMenus();
+        clearPieces();
+        board.spawnTable(plugin);
+        if (!snapshot.isEmpty()) {
+            restorePieces(snapshot);
+        }
+        updateHologram();
     }
 
     private void updateHologram() {

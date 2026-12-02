@@ -142,8 +142,13 @@ public class XiangqiCommand implements CommandExecutor, TabCompleter {
                     plugin.send(sender, "messages.no-permission");
                     return true;
                 }
+                if (plugin.games().hasPlayers()) {
+                    plugin.send(sender, "messages.reload-busy");
+                    return true;
+                }
                 plugin.reloadConfig();
-                plugin.boards().respawnAll();
+                plugin.games().refreshAppearances();
+                plugin.games().startTasks();
                 plugin.send(sender, "messages.reloaded");
             }
             default -> {

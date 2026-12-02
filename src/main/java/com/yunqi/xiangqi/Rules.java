@@ -140,7 +140,7 @@ public final class Rules {
         }
         int kr = king[0];
         int kc = king[1];
-        // 1) 四条直线：车、炮（隔一炮架）、对方主帅（将帅照面）
+        // 1) 四条直线：车、炮（隔一炮架）；仅同列射线判定将帅照面
         int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] d : dirs) {
             Piece first = null;
@@ -164,8 +164,8 @@ public final class Rules {
                 if (first.type() == PieceType.CHARIOT) {
                     return true;
                 }
-                if (first.type() == PieceType.GENERAL) {
-                    return true; // 将帅照面
+                if (d[1] == 0 && first.type() == PieceType.GENERAL) {
+                    return true; // 同列且中间无子才算将帅照面
                 }
             }
             if (second != null && second.side() != side && second.type() == PieceType.CANNON) {
@@ -194,7 +194,7 @@ public final class Rules {
                 }
             }
         }
-        // 3) 兵/卒：正对将可直进吃；已过河的兵可横吃
+        // 3) 相邻敌将按九宫一步走法判定；兵/卒可直进吃，过河后可横吃
         int[][] squares = {{kr + 1, kc}, {kr - 1, kc}, {kr, kc + 1}, {kr, kc - 1}};
         for (int[] s : squares) {
             int r = s[0];
@@ -203,7 +203,13 @@ public final class Rules {
                 continue;
             }
             Piece piece = g[r][c];
-            if (piece == null || piece.side() == side || piece.type() != PieceType.SOLDIER) {
+            if (piece == null || piece.side() == side) {
+                continue;
+            }
+            if (piece.type() == PieceType.GENERAL && pseudoLegal(g, r, c, kr, kc)) {
+                return true;
+            }
+            if (piece.type() != PieceType.SOLDIER) {
                 continue;
             }
             int forward = piece.side() == Side.RED ? -1 : 1;

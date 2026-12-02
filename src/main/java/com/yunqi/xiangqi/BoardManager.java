@@ -1,5 +1,6 @@
 package com.yunqi.xiangqi;
 
+import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -20,6 +21,39 @@ public class BoardManager {
     private final YunqiXiangqi plugin;
     private final Map<String, Board> boards = new LinkedHashMap<>();
     private final File file;
+    private final Map<UUID, Map<ChunkPosition, Integer>> chunkReferences = new LinkedHashMap<>();
+
+    record ChunkPosition(int x, int z) {}
+
+    void acquireChunk(World world, ChunkPosition chunk) {
+        Map<ChunkPosition, Integer> references = chunkReferences.computeIfAbsent(
+                world.getUID(), id -> new LinkedHashMap<>());
+        int count = references.getOrDefault(chunk, 0);
+        if (count == 0) {
+            world.addPluginChunkTicket(chunk.x(), chunk.z(), plugin);
+        }
+        references.put(chunk, count + 1);
+    }
+
+    void releaseChunk(World world, ChunkPosition chunk) {
+        Map<ChunkPosition, Integer> references = chunkReferences.get(world.getUID());
+        if (references == null) {
+            return;
+        }
+        Integer count = references.get(chunk);
+        if (count == null) {
+            return;
+        }
+        if (count == 1) {
+            world.removePluginChunkTicket(chunk.x(), chunk.z(), plugin);
+            references.remove(chunk);
+            if (references.isEmpty()) {
+                chunkReferences.remove(world.getUID());
+            }
+        } else {
+            references.put(chunk, count - 1);
+        }
+    }
 
     public BoardManager(YunqiXiangqi plugin) {
         this.plugin = plugin;
@@ -103,12 +137,14 @@ public class BoardManager {
 
     /** 与新棋盘中心（同世界）是否区域重叠（含座位留白）。 */
     public boolean overlaps(String worldName, int cx, int cy, int cz) {
-        double half = widthOf(plugin) / 2 + 1.2;
+        double half = new Board("", worldName, cx, cy, cz, 0).coverageHalfWidth(plugin);
         for (Board board : boards.values()) {
             if (!board.getWorldName().equals(worldName) || Math.abs(board.getCy() - cy) > 1) {
                 continue;
             }
-            if (Math.abs(board.getCx() - cx) < half && Math.abs(board.getCz() - cz) < half) {
+            double combinedHalf = half + board.coverageHalfWidth(plugin);
+            if (Math.abs((double) board.getCx() - cx) < combinedHalf
+                    && Math.abs((double) board.getCz() - cz) < combinedHalf) {
                 return true;
             }
         }

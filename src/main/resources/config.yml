@@ -246,6 +246,7 @@ messages:
   no-permission: '&c你没有权限这样做。'
   players-only: '&c该命令只能由玩家执行。'
   reloaded: '&6配置已重载。'
+  reload-busy: '&c当前有玩家入座，无法重载配置。请等待所有玩家离座后重试。'
   board:
     created: '&6棋盘 &e%name% &6已创建，右键棋盘即可加入对局。'
     deleted: '&6棋盘 &e%name% &6已移除。'
@@ -266,6 +267,7 @@ messages:
     joined: '&6你已执%color%入座，等待对手中……'
     seat-taken: '&c该侧已被 &7%player% &c占用！'
     already-in-game: '&c你已经在游戏中了！请先离开当前对局。'
+    board-unavailable: '&c该棋桌已删除，请重新打开棋盘选择菜单。'
     game-start: '&6双方就位，对局开始！&f%red% &7执红 vs &f%black% &7执黑，红棋先行。'
     # 开局后的操作提示行
     controls: '&7WASD 移动光标，空格选中棋子，Ctrl 取消选中。'
@@ -282,8 +284,8 @@ messages:
     opponent-quit: '&c%player% 中途退出，本局判负！'
     record-win: '&a胜利！当前连胜 &e%streak% &a，最高连胜 &e%best% &a，总胜场 &e%wins%&a。'
     record-loss: '&7本局告负，连胜已清零。'
-    game-over: '&7棋子将在下一局开始时清理。你可以继续留座等待重赛，按 Shift 可离开（对局中离开需确认认输）。'
-    rematch: '&7双方均在座，&e%seconds% &7秒后开始下一局（按 Shift 离开）'
+    game-over: '&7本局结算后已自动离座，棋子将在下一局开始时清理。右键棋盘可重新入座。'
+    rematch: '&7双方已重新入座，&e%seconds% &7秒后开始下一局（按 Shift 离开）'
     left: '&7你已离开棋盘。'
     stay: '&7已回到座位，继续对局！'
     seat-teleport-back: '&7检测到你离开了座位，已送回棋盘边。'

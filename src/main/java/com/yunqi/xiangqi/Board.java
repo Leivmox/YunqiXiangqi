@@ -16,6 +16,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -43,6 +45,8 @@ public class Board {
     private final List<Entity> parts = new ArrayList<>();
     private UUID interactionId;
     private TextDisplay hologram;
+    private World ticketWorld;
+    private final Set<BoardManager.ChunkPosition> ticketChunks = new LinkedHashSet<>();
 
     public Board(String name, String worldName, int cx, int cy, int cz, float yaw) {
         this.name = name;
@@ -113,6 +117,23 @@ public class Board {
         return Math.max(boardWidthX(plugin), boardLengthZ(plugin));
     }
 
+    /** 全向保守 AABB 半宽：覆盖所有象限、阵亡区三列、座位及配置偏移。 */
+    double coverageHalfWidth(YunqiXiangqi plugin) {
+        double dist = plugin.getConfig().getDouble("seat.distance", 0.6);
+        double seatHalf = tableWidth(plugin) / 2 + (dist >= 0.1 ? dist : 0.6) + 0.6;
+        double lineOffset = Math.max(Math.abs(plugin.getConfig().getDouble("table.line-offset-x", 0)),
+                Math.abs(plugin.getConfig().getDouble("table.line-offset-z", 0)));
+        double pieceOffset = Math.max(Math.abs(plugin.getConfig().getDouble("piece.offset-x", 0)),
+                Math.abs(plugin.getConfig().getDouble("piece.offset-z", 0)));
+        double textOffset = Math.max(Math.abs(plugin.getConfig().getDouble("text.offset-x", 0)),
+                Math.abs(plugin.getConfig().getDouble("text.offset-z", 0)));
+        // 最外侧阵亡位 col -3/11，离中心七个间距；文字校正与显示宽度也留出空间。
+        double pieceHalf = 7 * spacing(plugin) + pieceOffset + textOffset
+                + Math.max(1.0, textScale(plugin) * (1 + textCenterOffset(plugin)));
+        double tableHalf = tableWidth(plugin) / 2 + Math.max(lineOffset, textOffset) + 1.0;
+        return Math.max(seatHalf, Math.max(pieceHalf, tableHalf));
+    }
+
     public double groundY() {
         return cy + 1.0;
     }
@@ -161,7 +182,9 @@ public class Board {
         double[] r = rotate(0, lz);
         float yawFace = this.yaw + (side == Side.BLACK ? 0f : 180f);
         double y = groundY() + plugin.getConfig().getDouble("seat.height", 0.55);
-        return new Location(world, cx + 0.5 + r[0], y, cz + 0.5 + r[1], yawFace, 0f);
+        double pitch = plugin.getConfig().getDouble("seat.pitch", 20);
+        float clampedPitch = (float) Math.max(-90, Math.min(90, Double.isNaN(pitch) ? 20 : pitch));
+        return new Location(world, cx + 0.5 + r[0], y, cz + 0.5 + r[1], yawFace, clampedPitch);
     }
 
     // ==================== 材质与文字 ====================
@@ -363,6 +386,7 @@ public class Board {
         if (world == null) {
             return;
         }
+        setForceLoaded(plugin, true);
         Location center = center();
         double sp = spacing(plugin);
 
@@ -542,8 +566,6 @@ public class Board {
             e.setText(Text.color(plugin.raw("hologram.no-players")));
         });
         parts.add(hologram);
-
-        setForceLoaded(plugin, true);
     }
 
     /** 更新棋盘上方悬浮字内容（已着色文本，换行支持）。 */
@@ -555,7 +577,6 @@ public class Board {
 
     /** 销毁棋盘所有实体（并释放强加载区块）。 */
     public void destroy(YunqiXiangqi plugin) {
-        setForceLoaded(plugin, false);
         for (Entity part : parts) {
             if (part.isValid()) {
                 part.remove();
@@ -564,16 +585,31 @@ public class Board {
         parts.clear();
         interactionId = null;
         hologram = null;
+        setForceLoaded(plugin, false);
     }
 
     /** 强加载/释放棋盘覆盖的全部区块：棋盘约 4-5 米宽，可能跨越区块边界，
      *  非持久化实体所在区块卸载时会被永久丢弃（棋子/格线凭空消失），必须整片强加载。 */
     public void setForceLoaded(YunqiXiangqi plugin, boolean loaded) {
+        if (!loaded) {
+            if (ticketWorld != null) {
+                for (BoardManager.ChunkPosition chunk : ticketChunks) {
+                    plugin.boards().releaseChunk(ticketWorld, chunk);
+                }
+                ticketChunks.clear();
+                ticketWorld = null;
+            }
+            return;
+        }
         World world = world();
         if (world == null) {
             return;
         }
-        double half = tableWidth(plugin) / 2 + 1.0;
+        if (ticketWorld != null && !ticketWorld.getUID().equals(world.getUID())) {
+            setForceLoaded(plugin, false);
+        }
+        ticketWorld = world;
+        double half = coverageHalfWidth(plugin);
         double centerX = cx + 0.5, centerZ = cz + 0.5;
         int minX = (int) Math.floor((centerX - half) / 16.0);
         int maxX = (int) Math.floor((centerX + half) / 16.0);
@@ -581,7 +617,11 @@ public class Board {
         int maxZ = (int) Math.floor((centerZ + half) / 16.0);
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                world.setChunkForceLoaded(x, z, loaded);
+                BoardManager.ChunkPosition chunk = new BoardManager.ChunkPosition(x, z);
+                if (!ticketChunks.contains(chunk)) {
+                    plugin.boards().acquireChunk(world, chunk);
+                    ticketChunks.add(chunk);
+                }
             }
         }
     }

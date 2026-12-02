@@ -31,17 +31,17 @@ public class StatsManager {
         this.stats = YamlConfiguration.loadConfiguration(file);
     }
 
-    public synchronized void recordWin(UUID uuid, String name) {
-        stats.set(key(uuid, "name"), name);
-        stats.set(key(uuid, "wins"), winsOf(uuid) + 1);
-        int streak = streakOf(uuid) + 1;
-        stats.set(key(uuid, "streak"), streak);
-        stats.set(key(uuid, "best"), Math.max(bestOf(uuid), streak));
-        save();
-    }
-
-    public synchronized void recordLoss(UUID uuid) {
-        stats.set(key(uuid, "streak"), 0);
+    public synchronized void recordResult(UUID winner, String name, UUID loser) {
+        if (winner != null) {
+            stats.set(key(winner, "name"), name);
+            stats.set(key(winner, "wins"), winsOf(winner) + 1);
+            int streak = streakOf(winner) + 1;
+            stats.set(key(winner, "streak"), streak);
+            stats.set(key(winner, "best"), Math.max(bestOf(winner), streak));
+        }
+        if (loser != null) {
+            stats.set(key(loser, "streak"), 0);
+        }
         save();
     }
 

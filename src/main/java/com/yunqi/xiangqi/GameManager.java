@@ -23,6 +23,7 @@ public class GameManager {
     private final File file;
     private BukkitTask tickTask;
     private BukkitTask saveTask;
+    private Map<String, List<String>> savedSnapshot;
 
     public GameManager(YunqiXiangqi plugin) {
         this.plugin = plugin;
@@ -67,16 +68,22 @@ public class GameManager {
 
     /** 保存所有盘面棋子（对局状态不保存：重启后棋子恢复显示，对局重新开始）。 */
     public void save() {
-        YamlConfiguration config = new YamlConfiguration();
+        Map<String, List<String>> snapshot = new LinkedHashMap<>();
         for (Game game : games.values()) {
             List<String> lines = new ArrayList<>();
             for (int[] p : game.pieceSnapshot()) {
                 lines.add(p[0] + "," + p[1] + "," + p[2] + "," + p[3]);
             }
-            config.set(game.getBoard().getName() + ".pieces", lines);
+            snapshot.put(game.getBoard().getName(), lines);
         }
+        if (snapshot.equals(savedSnapshot)) {
+            return;
+        }
+        YamlConfiguration config = new YamlConfiguration();
+        snapshot.forEach((name, lines) -> config.set(name + ".pieces", lines));
         try {
             config.save(file);
+            savedSnapshot = snapshot;
         } catch (IOException ex) {
             plugin.getLogger().severe("保存 games.yml 失败: " + ex.getMessage());
         }
@@ -122,7 +129,22 @@ public class GameManager {
         return gameOf(player) != null;
     }
 
+    public boolean isCurrent(Game game) {
+        return games.get(game.getBoard().getName()) == game;
+    }
+
+    public boolean hasPlayers() {
+        return games.values().stream().anyMatch(Game::hasPlayers);
+    }
+
+    public void refreshAppearances() {
+        for (Board board : plugin.boards().all()) {
+            getOrCreate(board).refreshAppearance();
+        }
+    }
+
     public void startTasks() {
+        stopTasks();
         tickTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickAll, 1L, 1L);
         long saveSeconds = Math.max(5, plugin.getConfig().getLong("game.save-interval-seconds", 10));
         saveTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::save, saveSeconds * 20L, saveSeconds * 20L);
@@ -140,8 +162,8 @@ public class GameManager {
     }
 
     private void tickAll() {
-        // 遍历副本：tick 内可能清座
-        for (Game game : new ArrayList<>(games.values())) {
+        // 清座只修改 Game 内部状态，不修改 games 集合。
+        for (Game game : games.values()) {
             game.tick();
         }
     }
@@ -152,13 +174,7 @@ public class GameManager {
         if (game != null) {
             game.voidGame();
         }
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        config.set(boardName, null);
-        try {
-            config.save(file);
-        } catch (IOException ex) {
-            plugin.getLogger().severe("保存 games.yml 失败: " + ex.getMessage());
-        }
+        save();
     }
 
     public void shutdown() {
