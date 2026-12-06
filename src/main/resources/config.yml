@@ -270,7 +270,7 @@ messages:
     board-unavailable: '&c该棋桌已删除，请重新打开棋盘选择菜单。'
     game-start: '&6双方就位，对局开始！&f%red% &7执红 vs &f%black% &7执黑，红棋先行。'
     # 开局后的操作提示行
-    controls: '&7WASD 移动光标，空格选中棋子，Ctrl 取消选中。'
+    controls: '&7WASD 移动光标，空格选中棋子，疾跑键(Ctrl)取消选中。'
     # 回合提示：显示在血条上方的 action bar（每秒随倒计时刷新）
     your-turn-bar: '&6[云栖象棋] &r该你（%color%）走棋了！剩余时间%seconds%s'
     opponent-turn-bar: '&6[云栖象棋] &r轮到 %player%（%color%）走棋！剩余时间%seconds%s'
