@@ -42,4 +42,9 @@
 
 ## 构建
 
-`build.ps1` 使用 JDK 25 与本地 Purpur 26.2 API 离线编译，产物为根目录的 `YunqiXiangqi-<版本>.jar`。项目另有 `HANDOFF.md`，记录架构、输入机制与已知坑（如必须监听 `EntityDismountEvent`）。
+`build.ps1` 使用本机 JDK 与本地 Paper 26.2 服务器的 `libraries` 离线编译（`javac --release 21`），产物为根目录的 `YunqiXiangqi-<版本>.jar`。服务器目录按 `-ServerRoot` 参数 → `build.local.ps1` → 环境变量 `YUNQI_SERVER_ROOT` → 逐级向上查找 `libraries` 的顺序确定。
+
+## 许可证
+
+本项目基于 [MIT 许可证](LICENSE) 开源。
+
