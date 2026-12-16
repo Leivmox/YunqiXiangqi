@@ -1057,15 +1057,14 @@ public class Game {
         if (!plugin.getConfig().getBoolean("broadcast.enabled", true)) {
             return;
         }
+        Bukkit.getServer().broadcastMessage(Text.color(Text.format(plugin.raw("prefix") + plugin.raw("broadcast.win-format"),
+                "%winner%", winner, "%loser%", loser, "%piece%", piece)));
         int streak = winnerUuid != null ? plugin.stats().streakOf(winnerUuid) : 0;
         String big = plugin.raw("broadcast.big-win.format");
         if (plugin.getConfig().getBoolean("broadcast.big-win.enabled", true)
                 && streak >= plugin.getConfig().getInt("broadcast.big-win.min-streak", 3)) {
             Bukkit.getServer().broadcastMessage(Text.color(Text.format(plugin.raw("prefix") + big,
                     "%winner%", winner, "%streak%", String.valueOf(streak))));
-        } else {
-            Bukkit.getServer().broadcastMessage(Text.color(Text.format(plugin.raw("prefix") + plugin.raw("broadcast.win-format"),
-                    "%winner%", winner, "%loser%", loser, "%piece%", piece)));
         }
     }
 
